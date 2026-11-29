@@ -13,6 +13,8 @@
   var CONFIG = {
     // Gist 地址最后一段。例：https://gist.github.com/you/a1b2c3d4e5 里的 a1b2c3d4e5
     GIST_ID: 'bb319e9ee56be9f94eb2a6a0d3c24ebf',
+    // Gist 所属的 GitHub 用户名：API 读不到时改走 raw CDN 需要它
+    GIST_USER: 'hzeze',
     // 编辑模式的 URL 令牌：自己定一串够长的随机字符，访问 index.html?edit=它 才能进编辑
     EDIT_TOKEN: 'EDITMYPAGE',
     // Gist 里的数据文件名，一般不用动
@@ -20,6 +22,7 @@
   };
 
   var API_BASE = 'https://api.github.com/gists/';
+  var RAW_BASE = 'https://gist.githubusercontent.com/';
   var KEY_TOKEN = 'gh_token';  // GitHub Token（写凭证），只存在你自己浏览器里
   var KEY_CACHE = 'ph_cache';  // 云端数据的本地备份，断网时兜底
 
@@ -135,22 +138,46 @@
     return '请求失败（HTTP ' + status + '），请稍后再试。';
   }
 
+  /* 主通道：Gist API。公开 Gist 免 Token，但匿名额度只有每 IP 每小时 60 次，
+     共享出口 IP 很容易被别的请求吃光，所以它失败时还有 raw CDN 兜底。 */
+  function readFromApi() {
+    var url = API_BASE + encodeURIComponent(CONFIG.GIST_ID);
+    return fetch(url, { headers: { 'Accept': 'application/vnd.github+json' } })
+      .then(function (res) {
+        if (!res.ok) throw new Error(httpError(res.status));
+        return res.json();
+      })
+      .then(function (gist) {
+        var file = gist.files && gist.files[CONFIG.DATA_FILE];
+        if (!file || typeof file.content !== 'string') {
+          throw new Error('Gist 里还没有 ' + CONFIG.DATA_FILE + ' 这个文件。');
+        }
+        return normalizeData(JSON.parse(file.content));
+      });
+  }
+
+  /* 兜底通道：raw CDN，不受 API 限额影响。
+     代价是 CDN 有约 5 分钟缓存，所以只在主通道读不到时用。 */
+  function readFromRaw() {
+    var url = RAW_BASE + CONFIG.GIST_USER + '/' + CONFIG.GIST_ID
+      + '/raw/' + encodeURIComponent(CONFIG.DATA_FILE);
+    return fetch(url)
+      .then(function (res) {
+        if (!res.ok) throw new Error('读取 CDN 失败（HTTP ' + res.status + '）');
+        return res.text();
+      })
+      .then(function (text) { return normalizeData(JSON.parse(text)); });
+  }
+
   var Store = {
 
     /* 从 Gist 读数据（公开 Gist 无需 Token）。成功后写本地缓存。 */
     readData: function () {
-      var url = API_BASE + encodeURIComponent(CONFIG.GIST_ID);
-      return fetch(url, { headers: { 'Accept': 'application/vnd.github+json' } })
-        .then(function (res) {
-          if (!res.ok) throw new Error(httpError(res.status));
-          return res.json();
+      return readFromApi()
+        .catch(function (err) {
+          return readFromRaw().catch(function () { throw err; });
         })
-        .then(function (gist) {
-          var file = gist.files && gist.files[CONFIG.DATA_FILE];
-          if (!file || typeof file.content !== 'string') {
-            throw new Error('Gist 里还没有 ' + CONFIG.DATA_FILE + ' 这个文件。');
-          }
-          var data = normalizeData(JSON.parse(file.content));
+        .then(function (data) {
           Store.cacheSet(data);
           return data;
         })

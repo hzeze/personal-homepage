@@ -39,13 +39,13 @@
   function loadData() {
     return PH.Store.readData()
       .catch(function (err) {
-        // 云端读不到：退回本地缓存，再退回默认数据
+        // 云端读不到：先记下真实原因，再退回本地缓存，最后退回默认数据
+        console.warn('读取 Gist 失败：' + err.message);
         var cached = PH.Store.cacheGet();
         if (cached) {
           toast('云端暂时连不上，先显示上次的内容。', true);
           return cached;
         }
-        console.warn('读取 Gist 失败：' + err.message);
         return PH.DEFAULT_DATA;
       });
   }

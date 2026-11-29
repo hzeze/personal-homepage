@@ -51,10 +51,13 @@ main.js       入口：判断编辑模式、加载数据、绑定事件
 ```js
 var CONFIG = {
   GIST_ID: '你的GIST_ID',
+  GIST_USER: '你的GitHub用户名',
   EDIT_TOKEN: '你自己定一串够长的随机字符',
   DATA_FILE: 'data.json'
 };
 ```
+
+`GIST_USER` 是读取的兜底通道用的：匿名 Gist API 每个 IP 每小时只有 60 次额度，被限流时页面会自动改走 raw CDN 读取。
 
 EDIT_TOKEN 建议 20 位以上随机字符，例如用浏览器控制台生成：
 
