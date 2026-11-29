@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>个人主页</title>
+<meta name="description" content="一个人的主页：名字、简介、链接，和一些写下的字。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="个人主页">
+<meta property="og:description" content="一个人的主页：名字、简介、链接，和一些写下的字。">
+<meta name="theme-color" content="#06090e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2306090e'/%3E%3Crect x='14' y='14' width='36' height='36' rx='2' fill='none' stroke='%234deeea' stroke-width='5'/%3E%3Crect x='25' y='25' width='14' height='14' fill='%234deeea'/%3E%3Cpath d='M21 14V3M21 50v11M43 14V3M43 50v11M14 21H3M14 43H3M50 21h11M50 43h11' stroke='%234deeea' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">跳到正文</a>
+
+<!-- 扫描场：把页面自身的蓝图网格当作晶圆面，光束扫过时点亮 -->
+<div class="scanfield" aria-hidden="true">
+  <div class="scanfield__beam scanfield__beam--cyan"></div>
+  <div class="scanfield__beam scanfield__beam--amber"></div>
+</div>
+
+<!-- HUD 状态栏：左侧标识、右侧本地时间 -->
+<header class="hud">
+  <div class="wrap hud__bar">
+    <span class="hud__id">SEM<span class="hud__dim">/</span>PROFILE</span>
+    <span class="hud__right">
+      <span class="hud__dot" aria-hidden="true"></span>
+      <span>WUXI</span>
+      <span class="hud__dim">·</span>
+      <span data-hud-clock>--:--:--</span>
+    </span>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO：名字 + 证件框 -->
+  <section class="hero">
+    <div class="wrap hero__inner">
+      <div class="hero__text">
+        <p class="hero__eyebrow">// OPERATOR PROFILE</p>
+        <h1 class="hero__name" data-field="name"></h1>
+        <p class="hero__bio" data-field="bio"></p>
+      </div>
+      <div class="hero__portrait">
+        <div data-avatar-box></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 履历：时间线 -->
+  <section class="timeline" data-timeline-section aria-label="履历">
+    <div class="wrap">
+      <p class="label"><span class="label__no">01</span>Timeline</p>
+      <ol class="tl" data-timeline></ol>
+    </div>
+  </section>
+
+  <!-- 作品集 -->
+  <section class="works" data-works-section aria-label="作品集">
+    <div class="wrap">
+      <p class="label"><span class="label__no">02</span>Works</p>
+      <div class="works__grid" data-works></div>
+    </div>
+  </section>
+
+  <!-- 模块：内容区块 -->
+  <section class="modules" aria-label="内容">
+    <div class="wrap">
+      <p class="label"><span class="label__no">03</span>Modules</p>
+      <div class="sections" data-sections></div>
+    </div>
+  </section>
+
+  <!-- 频道：链接，作为收尾的「找我」 -->
+  <section class="channels" data-links-section aria-label="链接">
+    <div class="wrap">
+      <p class="label"><span class="label__no">04</span>Channels</p>
+      <div class="links"><ul data-links></ul></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <!-- 落款：晶圆封边，芯片标记嵌在正中，刻线向两侧淡出 -->
+    <div class="foot__seal" aria-hidden="true">
+      <span class="foot__rail foot__rail--l"></span>
+      <svg class="foot__die" viewBox="0 0 64 64" focusable="false">
+        <rect class="foot__die-frame" x="14" y="14" width="36" height="36" rx="2"></rect>
+        <rect class="foot__die-core" x="25" y="25" width="14" height="14"></rect>
+        <path class="foot__die-pins" d="M21 14V3M21 50v11M43 14V3M43 50v11M14 21H3M14 43H3M50 21h11M50 43h11"></path>
+      </svg>
+      <span class="foot__rail foot__rail--r"></span>
+    </div>
+    <div class="foot__bar">
+      <p><span data-foot></span></p>
+      <span class="foot__eof">EOF</span>
+    </div>
+  </div>
+</footer>
+
+<!-- 编辑模式工具栏：只在 ?edit=TOKEN 匹配后显示 -->
+<div class="editbar" data-editbar hidden>
+  <div class="editbar__inner">
+    <span class="editbar__badge">EDIT MODE</span>
+    <p class="editbar__hint" data-token-hint hidden>
+      还没存 GitHub Token：按 F12 打开控制台，执行
+      <code>localStorage.setItem('gh_token', '你的token')</code>，然后刷新页面。
+    </p>
+    <div class="editbar__actions">
+      <button class="btn btn--primary" type="button" data-act="save">保存到 Gist</button>
+      <button class="btn btn--ghost" type="button" data-act="export">导出 JSON</button>
+      <button class="btn btn--ghost" type="button" data-act="import">导入 JSON</button>
+      <button class="btn btn--ghost" type="button" data-act="exit">退出编辑</button>
+    </div>
+  </div>
+</div>
+
+<!-- 隐藏的文件选择：导入 JSON / 更换头像 -->
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<input type="file" id="avatarFile" accept="image/*" hidden>
+
+<!-- 全局提示 -->
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+
+<noscript>
+  <p style="max-width:40rem;margin:4rem auto;padding:0 1.5rem;font-size:15px;color:#a3b6c0;font-family:monospace;">
+    这个页面需要启用 JavaScript 才能从 GitHub 加载内容。
+  </p>
+</noscript>
+
+<script src="storage.js"></script>
+<script src="render.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
