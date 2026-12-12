@@ -25,6 +25,7 @@
   var RAW_BASE = 'https://gist.githubusercontent.com/';
   var KEY_TOKEN = 'gh_token';  // GitHub Token（写凭证），只存在你自己浏览器里
   var KEY_CACHE = 'ph_cache';  // 云端数据的本地备份，断网时兜底
+  var REPO_URL = 'https://github.com/hzeze/personal-homepage';
 
   /* 首次使用前的默认数据（配好 Gist 并保存一次后就被云端数据取代） */
   var DEFAULT_DATA = {
@@ -55,7 +56,7 @@
       {
         name: '本站',
         desc: '纯 HTML / CSS / JS，内容存在 Gist 里，改字不用重新部署。',
-        url: ''
+        url: REPO_URL
       }
     ],
     sections: [
@@ -112,10 +113,15 @@
     if (Array.isArray(raw.works)) {
       raw.works.forEach(function (w) {
         if (w && typeof w === 'object') {
+          // 兼容 Gist 和本地缓存里的旧主页链接，保留之后手动设置的其他地址。
+          var url = str(w.url).slice(0, 500);
+          if (w.name === '本站' && url === 'https://hzeze.github.io/personal-homepage/index.html') {
+            url = REPO_URL;
+          }
           data.works.push({
             name: str(w.name).slice(0, 80),
             desc: str(w.desc).slice(0, 200),
-            url: str(w.url).slice(0, 500)
+            url: url
           });
         }
       });
