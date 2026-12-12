@@ -1,108 +1,147 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-type="software">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
 <title>个人主页</title>
 <meta name="description" content="一个人的主页：名字、简介、链接，和一些写下的字。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="个人主页">
 <meta property="og:description" content="一个人的主页：名字、简介、链接，和一些写下的字。">
-<meta name="theme-color" content="#06090e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2306090e'/%3E%3Crect x='14' y='14' width='36' height='36' rx='2' fill='none' stroke='%234deeea' stroke-width='5'/%3E%3Crect x='25' y='25' width='14' height='14' fill='%234deeea'/%3E%3Cpath d='M21 14V3M21 50v11M43 14V3M43 50v11M14 21H3M14 43H3M50 21h11M50 43h11' stroke='%234deeea' stroke-width='5'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#faf8f0">
+<link rel="icon" href="avatar.jpg">
+<script>
+  // 在样式表生效前恢复偏好，避免深色模式刷新时闪白。
+  try {
+    if (localStorage.getItem('ph_theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+  } catch {}
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-
+<body id="top">
 <a class="skip-link" href="#main">跳到正文</a>
-
-<!-- 扫描场：把页面自身的蓝图网格当作晶圆面，光束扫过时点亮 -->
-<div class="scanfield" aria-hidden="true">
-  <div class="scanfield__beam scanfield__beam--cyan"></div>
-  <div class="scanfield__beam scanfield__beam--amber"></div>
-</div>
-
-<!-- HUD 状态栏：左侧标识、右侧本地时间 -->
 <header class="hud">
   <div class="wrap hud__bar">
-    <span class="hud__id">SEM<span class="hud__dim">/</span>PROFILE</span>
-    <span class="hud__right">
-      <span class="hud__dot" aria-hidden="true"></span>
-      <span>WUXI</span>
-      <span class="hud__dim">·</span>
-      <span data-hud-clock>--:--:--</span>
-    </span>
+    <a href="#top" class="brand" title="回到首页">
+      <svg class="brand__fish" viewBox="0 0 82 58" width="70" aria-hidden="true"
+           fill="none" stroke="#191e2b" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M12 3Q12 11 3 13Q12 13 13 22Q14 13 22 12Q13 11 12 3Z" fill="#ffd442" stroke-width="2"/>
+        <g transform="rotate(-9 43 30)">
+          <path class="tail" d="M58 31Q68 20 80 21L74 32 80 44Q67 43 58 35Z" fill="#ff9664"/>
+          <path d="M27 19Q39 4 55 10L49 22" fill="#ff9664"/>
+          <path d="M5 29Q23 3 53 21L66 33Q39 54 16 42Q8 38 5 29Z" fill="#2359dc"/>
+          <path d="M6 30Q21 43 42 40L61 35Q35 54 14 40Q8 36 6 30Z" fill="#fffdf2" stroke="none"/>
+          <path d="M5 29Q23 3 53 21L66 33Q39 54 16 42Q8 38 5 29Zm1 1q7 6 14 3"/>
+          <circle cx="21" cy="24" r="6.3" fill="#ffd84a" stroke-width="2.3"/>
+          <circle cx="19.5" cy="24" r="2.9" stroke="none" fill="#191e2b"/>
+          <path d="m35 24 6 5-6 5m10 0h7" stroke="#fffdf2" stroke-width="3.4"/>
+          <path d="M26 39Q26 47 37 52L38 41" fill="#ff9664"/>
+        </g>
+      </svg>
+      <span data-brand-name></span>
+    </a>
+    <nav aria-label="页面导航" id="nav">
+      <a href="#timeline">工作经历</a>
+      <a href="#works">我的作品</a>
+      <a href="#about">关于我</a>
+      <a href="#contact">联系方式</a>
+    </nav>
+    <button type="button" class="theme" role="switch" aria-label="深色模式" aria-checked="false">
+      <svg viewBox="0 0 80 40" width="76" aria-hidden="true" stroke="#191e2b" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+        <rect class="sky" x="1.5" y="1.5" width="77" height="37" rx="18.5"/>
+        <g class="cloud" fill="#fffef9">
+          <path d="M47 27a4 4 0 0 1 0-8 7 7 0 0 1 14-1 4.6 4.6 0 1 1 2 9Z" stroke-width="1.8"/>
+        </g>
+        <g class="stars" fill="#fff8bf" stroke="none">
+          <path d="M20 10q0 7 7 8-7 1-7 8-1-7-7-8 6-1 7-8Z"/>
+          <circle cx="33" cy="12" r="1.6"/><circle cx="30" cy="27" r="2"/>
+        </g>
+        <g class="orb">
+          <g class="sun">
+            <circle cx="21" cy="20" r="14" fill="#ffd348"/>
+            <path d="M16.5 17v2m9-2v2m-8 4q3.5 4 7 0" fill="none"/>
+          </g>
+          <path class="moon" d="M25 6.5a14 14 0 1 0 9.5 17.8A12 12 0 0 1 25 6.5Z" fill="#fff3bf"/>
+        </g>
+      </svg>
+    </button>
+    <button class="menu" aria-controls="nav" aria-expanded="false" aria-label="切换导航"><span></span></button>
   </div>
 </header>
-
-<main id="main">
-
-  <!-- HERO：名字 + 证件框 -->
-  <section class="hero">
-    <div class="wrap hero__inner">
-      <div class="hero__text">
-        <p class="hero__eyebrow">// OPERATOR PROFILE</p>
-        <h1 class="hero__name" data-field="name"></h1>
-        <p class="hero__bio" data-field="bio"></p>
-      </div>
+<main id="main" class="wrap layout">
+  <section class="hero" data-enter>
+    <div class="hero__inner">
       <div class="hero__portrait">
         <div data-avatar-box></div>
+        <svg class="spark" viewBox="0 0 110 110" aria-hidden="true"><path d="M47 4Q55 47 103 41Q62 54 63 105Q52 63 5 67Q50 54 47 4Z" fill="#ffd342" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>
+        <svg class="rays" viewBox="0 0 80 80" aria-hidden="true"><path d="M10 40 23 5M31 49 65 20M42 68 74 62" stroke="currentColor" stroke-linecap="round" stroke-width="7"/></svg>
+      </div>
+      <div class="hero__text">
+        <div class="intro">
+          <p class="greeting"><span aria-hidden="true">👋</span> 嗨，我是</p>
+          <div class="signature">
+            <h1 class="hero__name" data-field="name"></h1>
+            <svg viewBox="0 0 260 26" preserveAspectRatio="none" aria-hidden="true">
+              <path pathLength="1" d="M4 18Q98 -1 253 8Q154 9 65 23" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+        <p class="hero__bio" data-field="bio"></p>
+        <div class="actions">
+          <a class="pill primary" href="#contact" aria-haspopup="dialog" aria-controls="contact-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m3 6 9 7 9-7"/></svg>联系我</a>
+          <a class="pill github" hidden target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-1.14.41-1.91.93-2.47-.09-.2-.4-1.01.09-2.11 0 0 .76-.24 2.57.93A8.7 8.7 0 0 1 8 4.7c.77 0 1.54.1 2.25.3 1.81-1.18 2.57-.93 2.57-.93.49 1.1.18 1.91.09 2.11.52.56.93 1.33.93 2.47 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub ↗
+          </a>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 履历：时间线 -->
-  <section class="timeline" data-timeline-section aria-label="履历">
-    <div class="wrap">
-      <p class="label"><span class="label__no">01</span>Timeline</p>
+  <div class="feed">
+    <!-- 履历：时间线 -->
+    <section id="timeline" class="timeline" data-timeline-section aria-label="履历">
+      <h2 class="label"><svg aria-hidden="true" viewBox="0 0 28 28"><rect x="3" y="7" width="22" height="17" rx="3"/><path d="M10 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13q11 5 22 0M14 14v4"/></svg>工作经历</h2>
       <ol class="tl" data-timeline></ol>
-    </div>
-  </section>
+    </section>
 
-  <!-- 作品集 -->
-  <section class="works" data-works-section aria-label="作品集">
-    <div class="wrap">
-      <p class="label"><span class="label__no">02</span>Works</p>
+    <!-- 作品集 -->
+    <section id="works" class="works" data-works-section aria-label="作品集">
+      <h2 class="label"><svg aria-hidden="true" viewBox="0 0 28 28"><path d="M3 9V6a2 2 0 0 1 2-2h6l3 3h9a2 2 0 0 1 2 2v2H6L3 23V9Zm0 14h20l3-12"/></svg>我的作品</h2>
       <div class="works__grid" data-works></div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 模块：内容区块 -->
-  <section class="modules" aria-label="内容">
-    <div class="wrap">
-      <p class="label"><span class="label__no">03</span>Modules</p>
+    <!-- 模块：内容区块 -->
+    <section id="about" class="modules" aria-label="内容">
+      <h2 class="label"><svg aria-hidden="true" viewBox="0 0 28 28"><path d="M3 10h17v5a8 8 0 0 1-8 8h-1a8 8 0 0 1-8-8zm17 1h2a4 4 0 0 1 0 8h-3M7 3v3m5-4v4m5-3v3"/></svg>个人近况</h2>
       <div class="sections" data-sections></div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 频道：链接，作为收尾的「找我」 -->
-  <section class="channels" data-links-section aria-label="链接">
-    <div class="wrap">
-      <p class="label"><span class="label__no">04</span>Channels</p>
+    <!-- 频道：链接，作为收尾的「找我」 -->
+    <section id="contact" class="channels" data-links-section aria-label="链接">
+      <h2 class="label"><svg aria-hidden="true" viewBox="0 0 28 28"><path d="M3 12 25 3l-7 22-6-9-9-4Zm9 4L25 3"/></svg>保持联系</h2>
       <div class="links"><ul data-links></ul></div>
-    </div>
-  </section>
-
+    </section>
+  </div>
 </main>
 
 <footer class="foot">
   <div class="wrap">
-    <!-- 落款：晶圆封边，芯片标记嵌在正中，刻线向两侧淡出 -->
-    <div class="foot__seal" aria-hidden="true">
-      <span class="foot__rail foot__rail--l"></span>
-      <svg class="foot__die" viewBox="0 0 64 64" focusable="false">
-        <rect class="foot__die-frame" x="14" y="14" width="36" height="36" rx="2"></rect>
-        <rect class="foot__die-core" x="25" y="25" width="14" height="14"></rect>
-        <path class="foot__die-pins" d="M21 14V3M21 50v11M43 14V3M43 50v11M14 21H3M14 43H3M50 21h11M50 43h11"></path>
-      </svg>
-      <span class="foot__rail foot__rail--r"></span>
-    </div>
-    <div class="foot__bar">
-      <p><span data-foot></span></p>
-      <span class="foot__eof">EOF</span>
-    </div>
+    <div class="foot__bar"><span data-foot></span><a href="#top">回到顶部 ↑</a></div>
   </div>
 </footer>
+
+<dialog id="contact-dialog" aria-labelledby="contact-title">
+  <div class="contact-panel">
+    <form method="dialog">
+      <h2 id="contact-title">联系我</h2>
+      <button class="dismiss" aria-label="关闭" autofocus>×</button>
+    </form>
+    <div class="links"><ul data-contact-options></ul></div>
+    <button type="button" class="pill primary" data-copy-email hidden aria-live="polite">复制邮箱</button>
+  </div>
+</dialog>
 
 <!-- 编辑模式工具栏：只在 ?edit=TOKEN 匹配后显示 -->
 <div class="editbar" data-editbar hidden>

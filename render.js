@@ -127,16 +127,59 @@
   }
 
   /* ---------- 作品集 ---------- */
+  const WORK_ART = `<svg class="work__art" viewBox="0 0 226 160" aria-hidden="true"
+      stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-7 110 80)">
+      <rect x="37" y="29" width="154" height="112" rx="12" fill="currentColor"/>
+      <rect x="32" y="23" width="154" height="112" rx="12" fill="#fffdf5"/>
+      <path d="M32 48V35a12 12 0 0 1 12-12h130a12 12 0 0 1 12 12v13Z" fill="#ffaaca"/>
+      <path d="M47 36h.1m9 0h.1m9 0h.1" stroke-width="5"/>
+      <path d="m87 73-22 16 22 16m43-32 22 16-22 16m-14-40-16 49" stroke="var(--cyan)" stroke-width="8"/>
+      <path class="pointer" d="m146 103 10 49 11-13 12 19 11-7-13-19 17-4Z" fill="#fff"/>
+    </g>
+    <path d="M27 4Q26 26 5 29Q24 30 28 52Q30 31 50 28Q30 26 27 4Z" fill="white"/>
+    <path d="M201 42l12-8m-8 21 16 2m-20 10 9 9" fill="none"/>
+  </svg>`;
+
+  /* 零代码平台：电路线和三层应用界面，各图层可独立展开。 */
+  const BUILDER_ART = `<svg class="builder-art" viewBox="0 0 256 196" aria-hidden="true"
+      stroke="#191e2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <g stroke="#a6dcff" stroke-width="2">
+      <path d="M3 67h24l15-16h47M9 146h25l19-20h33m89-49h32l19-19h24m-93 75h33l19 19h29"/>
+      <path class="builder-signal" d="M3 67h24l15-16h47M9 146h25l19-20h33m164-68h-24l-19 19h-32m73 75h-29l-19-19h-33"/>
+      <g fill="#fff8db" stroke="#191e2b">
+        <circle cx="3" cy="67" r="4"/><circle cx="9" cy="146" r="4"/>
+        <circle cx="250" cy="58" r="4"/><circle cx="248" cy="152" r="4"/>
+      </g>
+    </g>
+    <g class="builder-base">
+      <path fill="#191e2b" d="m39 123 89-44 90 44v10q0 5-6 8l-77 39q-7 4-14 0l-76-39q-6-3-6-8Z"/>
+      <path fill="#ffa9cd" d="m45 116 76-39q7-4 14 0l77 39q12 6 0 13l-77 39q-7 4-14 0l-76-39q-12-7 0-13Z"/>
+    </g>
+    <g>
+      <path fill="#191e2b" d="m39 96 89-44 90 44v9q0 5-6 8l-77 39q-7 4-14 0l-76-39q-6-3-6-8Z"/>
+      <path fill="#78e5d9" d="m45 89 76-39q7-4 14 0l77 39q12 6 0 13l-77 39q-7 4-14 0l-76-39q-12-7 0-13Z"/>
+    </g>
+    <g class="builder-window">
+      <path fill="#191e2b" d="m39 68 89-44 90 44v9q0 5-6 8l-77 39q-7 4-14 0L45 85q-6-3-6-8Z"/>
+      <path fill="#fffdf3" d="m45 61 76-39q7-4 14 0l77 39q12 6 0 13l-77 39q-7 4-14 0L45 74q-12-7 0-13Z"/>
+      <path fill="#ffce48" d="m45 61 76-39q7-4 14 0l16 8-93 51-13-7q-12-7 0-13Z"/>
+      <path d="M56 66h.1m9-5h.1m9-5h.1" stroke-width="5"/>
+      <path d="m88 76 50-26m-39 32 36-19m-25 25 43-22" stroke="#2651df" stroke-width="5"/>
+    </g>
+  </svg>`;
+
   function worksHtml(d) {
     return d.works.map(function (w, i) {
-      var no = ('0' + (i + 1)).slice(-2);
-      var inner = '<span class="work__no">W—' + no + '</span>'
-        + '<span class="work__name">' + (esc(w.name) || esc(w.url)) + '</span>'
+      const builder = /^AI零代码应用生成平台$/i.test(w.name.replace(/\s+/g, ''));
+      const cardClass = builder ? 'work work--builder' : 'work';
+      const art = builder ? BUILDER_ART : (i === 0 ? WORK_ART : '');
+      var inner = '<span class="work__copy"><span class="work__name">' + (esc(w.name) || esc(w.url)) + '</span>'
         + (w.desc ? '<span class="work__desc">' + esc(w.desc) + '</span>' : '')
-        + '<span class="hud-fx" aria-hidden="true"></span>';
+        + '</span>' + art;
       /* 没有链接的作品（如公司项目）不做成死链 */
-      if (!w.url) return '<div class="work work--static">' + inner + '</div>';
-      return '<a class="work" href="' + esc(w.url) + '" target="_blank" rel="noopener noreferrer">'
+      if (!w.url) return '<div class="' + cardClass + ' work--static">' + inner + '</div>';
+      return '<a class="' + cardClass + '" href="' + esc(w.url) + '" target="_blank" rel="noopener noreferrer">'
         + inner + ARROW_SVG
         + '</a>';
     }).join('');
@@ -154,18 +197,6 @@
       + '<button class="chip add-row" type="button" data-act="add-work">+ 添加作品</button>';
   }
 
-  /* 段落编号：只在可见的区块之间连续编号 */
-  function renumber() {
-    var n = 0;
-    $$('.label').forEach(function (el) {
-      var sec = el.closest('section');
-      if (sec && sec.style.display === 'none') return;
-      n += 1;
-      var no = $('.label__no', el);
-      if (no) no.textContent = String(n).padStart(2, '0');
-    });
-  }
-
   /* 空的区块在只读模式下整段隐藏；编辑模式下始终显示，便于添加 */
   function toggleSection(sel, has, edit) {
     var el = $(sel);
@@ -175,8 +206,7 @@
   }
 
   /* 内容区块：整块（只读 / 编辑） */
-  function sectionHtml(sec, i, edit) {
-    var no = String(i + 1).padStart(2, '0');
+  function sectionHtml(sec, edit) {
     var titleAttrs = edit
       ? ' contenteditable="true" data-ph="区块标题" spellcheck="false"'
       : '';
@@ -185,24 +215,21 @@
       : '';
     return '<section class="sec" data-sec>'
       + '<div class="sec__head">'
-      + '<p class="sec__no">' + no + '</p>'
-      + '<h2 class="sec__title"' + titleAttrs + '>' + esc(sec.title) + '</h2>'
+      + '<h3 class="sec__title"' + titleAttrs + '>' + esc(sec.title) + '</h3>'
       + del
       + '</div>'
       + bodyHtml(sec.content, edit)
-      + '<span class="hud-fx" aria-hidden="true"></span>'
       + '</section>';
   }
 
   /**
    * 渲染整个页面。
    * @param {object} data   页面数据（name / bio / avatar / links / sections）
-   * @param {object} opts   { edit: 是否编辑模式, animate: 是否播放入场动画 }
+   * @param {object} opts   { edit: 是否编辑模式 }
    */
   function render(data, opts) {
     opts = opts || {};
     var edit = !!opts.edit;
-    var animate = !!opts.animate;
     var d = window.PH.normalizeData(data);
 
     document.body.classList.toggle('edit', edit);
@@ -214,6 +241,7 @@
     var nameEl = $('[data-field="name"]');
     var bioEl = $('[data-field="bio"]');
     nameEl.textContent = d.name;
+    $('[data-brand-name]').textContent = d.name;
     bioEl.textContent = d.bio;
     [nameEl, bioEl].forEach(function (el, i) {
       if (edit) {
@@ -224,7 +252,6 @@
         el.removeAttribute('contenteditable');
         el.removeAttribute('data-ph');
       }
-      if (animate) { el.classList.add('anim'); el.style.setProperty('--d', (0.06 + i * 0.05) + 's'); }
     });
     bioEl.style.display = d.bio || edit ? '' : 'none';
 
@@ -241,45 +268,31 @@
     $('[data-works]').innerHTML = edit ? worksEditHtml(d) : worksHtml(d);
     toggleSection('[data-works-section]', d.works.length > 0, edit);
 
-    if (animate) {
-      ['[data-links-section]', '[data-timeline-section]', '[data-works-section]']
-        .forEach(function (sel, i) {
-          var el = $(sel);
-          if (!el || el.style.display === 'none') return;
-          el.classList.add('anim');
-          el.style.setProperty('--d', (0.16 + i * 0.04) + 's');
-        });
-    }
-
     /* 内容区块 */
     var secsEl = $('[data-sections]');
     secsEl.innerHTML = d.sections
-      .map(function (s, i) { return sectionHtml(s, i, edit); })
+      .map(function (s) { return sectionHtml(s, edit); })
       .join('');
     if (edit) {
       secsEl.insertAdjacentHTML('beforeend',
         '<button class="chip add-row" type="button" data-act="add-sec">+ 添加区块</button>');
     }
-    if (animate) {
-      $$('.sec', secsEl).forEach(function (el, i) {
-        el.classList.add('anim');
-        el.style.setProperty('--d', (0.22 + i * 0.07) + 's');
-      });
-    }
+    toggleSection('#about', d.sections.length > 0, edit);
+    const links = $$('#nav a');
+    links.forEach(a => { a.hidden = $(a.hash).style.display === 'none'; });
+    const github = d.links.find(l => /^https?:\/\/(www\.)?github\.com\//i.test(l.url));
+    $('.github').hidden = !github;
+    if (github) $('.github').href = github.url;
+    const contacts = d.links.filter(l => /^(https?:\/\/|mailto:|tel:)\S+/i.test(l.url));
+    $('.actions .primary').hidden = !contacts.length;
+    $('[data-contact-options]').innerHTML = linksHtml({ links: contacts });
+    const email = contacts.find(l => /^mailto:/i.test(l.url));
+    const copy = $('[data-copy-email]');
+    copy.dataset.copyEmail = email ? email.url.slice(7).split('?')[0] : '';
+    copy.hidden = !copy.dataset.copyEmail;
 
-    /* 按实际可见的区块重排编号 */
-    renumber();
-
-    /* 页脚（巨型描边名字 + 版权行） & 标题 */
-    /* 页脚签名为固定图形，不再跟随名字渲染 */
     $('[data-foot]').textContent = '© ' + new Date().getFullYear() + ' ' + (d.name || '');
     document.title = d.name ? d.name + ' · 个人主页' : '个人主页';
-
-    /* 头像元素参与入场 */
-    if (animate) {
-      var av = $('.avatar-box');
-      if (av) { av.classList.add('anim'); }
-    }
   }
 
   /**

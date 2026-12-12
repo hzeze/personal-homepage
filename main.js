@@ -258,11 +258,9 @@
         var sec = document.createElement('section');
         sec.className = 'sec';
         sec.setAttribute('data-sec', '');
-        var nextNo = secs.querySelectorAll('[data-sec]').length + 1;
         sec.innerHTML =
           '<div class="sec__head">'
-          + '<p class="sec__no">' + String(nextNo).padStart(2, '0') + '</p>'
-          + '<h2 class="sec__title" contenteditable="true" data-ph="区块标题" spellcheck="false"></h2>'
+          + '<h3 class="sec__title" contenteditable="true" data-ph="区块标题" spellcheck="false"></h3>'
           + '<button class="chip chip--del sec__del" type="button" data-act="del-sec" aria-label="删除此区块">×</button>'
           + '</div>'
           + '<div class="sec__body" contenteditable="true" data-ph="写点什么…" spellcheck="false"></div>';
@@ -273,11 +271,6 @@
       case 'del-sec': {
         var s = btn.closest('[data-sec]');
         if (s) s.remove();
-        // 重排编号
-        document.querySelectorAll('[data-sec]').forEach(function (el, i) {
-          var no = el.querySelector('.sec__no');
-          if (no) no.textContent = String(i + 1).padStart(2, '0');
-        });
         break;
       }
     }
@@ -307,109 +300,100 @@
     if (t) e.preventDefault();
   });
 
-  /* ---------- HUD 时间：固定按无锡（Asia/Shanghai，UTC+8）显示 ---------- */
-  (function hudClock() {
-    var el = document.querySelector('[data-hud-clock]');
-    if (!el) return;
-    var pad = function (n) { return String(n).padStart(2, '0'); };
-    var fmt = null;
+  // 编辑时同步预览导航名称，初次加载、保存和导入由 render 统一更新。
+  document.querySelector('[data-field="name"]').addEventListener('input', e => {
+    document.querySelector('[data-brand-name]').textContent = e.target.textContent;
+  });
+
+  const themeSwitch = document.querySelector('.theme');
+  const root = document.documentElement;
+  function syncTheme() {
+    const dark = root.dataset.theme === 'dark';
+    themeSwitch.setAttribute('aria-checked', String(dark));
+    themeSwitch.title = dark ? '切换到浅色模式' : '切换到深色模式';
+    document.querySelector('meta[name="theme-color"]').content =
+      getComputedStyle(root).getPropertyValue('--bg').trim();
+  }
+  syncTheme();
+  themeSwitch.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    syncTheme();
     try {
-      fmt = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Shanghai',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hourCycle: 'h23'
-      });
-    } catch (e) { fmt = null; }
-
-    /* 兜底：无锡无夏令时，固定 UTC+8 */
-    function fallback(d) {
-      var t = new Date(d.getTime() + (d.getTimezoneOffset() + 480) * 60000);
-      return pad(t.getUTCHours()) + ':' + pad(t.getUTCMinutes()) + ':' + pad(t.getUTCSeconds());
+      localStorage.setItem('ph_theme', root.dataset.theme);
+    } catch {
+      // 禁用本地存储时，仍可在当前页面切换。
     }
+  });
 
-    function tick() {
-      var d = new Date();
-      el.textContent = fmt ? fmt.format(d) : fallback(d);
+  // 固定名片在页尾仍可点击。保留原锚点作为不支持 dialog 时的后备。
+  const contactDialog = document.getElementById('contact-dialog');
+  const copyEmail = contactDialog.querySelector('[data-copy-email]');
+  document.querySelector('[aria-controls="contact-dialog"]').addEventListener('click', e => {
+    if (!contactDialog.showModal || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    copyEmail.textContent = '复制邮箱';
+    contactDialog.showModal();
+  });
+  contactDialog.addEventListener('click', e => {
+    if (e.target === contactDialog) contactDialog.close();
+  });
+  copyEmail.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copyEmail.dataset.copyEmail);
+      copyEmail.textContent = '邮箱已复制';
+    } catch {
+      const address = contactDialog.querySelector('a[href^="mailto:" i] .lk-meta');
+      if (address) window.getSelection().selectAllChildren(address);
+      copyEmail.textContent = '请手动复制邮箱';
     }
-    tick();
-    setInterval(tick, 1000);
-  })();
+  });
 
-  /* ---------- 扫描场：光束扫过时点亮页面网格 ---------- */
-  (function scanField() {
-    var field = document.querySelector('.scanfield');
-    if (!field) return;
-
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reduce.matches) return;
-
-    var beams = field.querySelectorAll('.scanfield__beam');
-    var BEAM = 700;   /* 与 CSS 的 mask-size 保持一致 */
-    var t = 0;
-
-    /* 速度在两个不同周期的正弦之间游走，避免匀速循环那种机械感 */
-    function frame() {
-      requestAnimationFrame(frame);
-
-      t += 0.016;
-      var speed = 0.55 + 0.45 * Math.sin(t * 0.37) * Math.sin(t * 0.13 + 1.2);
-      var w = window.innerWidth;
-      var perFrame = (w + BEAM * 2) / 16 * 0.016;   /* 约 16 秒扫过一屏 */
-
-      for (var i = 0; i < beams.length; i++) {
-        var el = beams[i];
-        var amber = el.classList.contains('scanfield__beam--amber');
-        var cur = el.dataset.pos === undefined
-          ? (amber ? w * 0.7 : -BEAM)
-          : parseFloat(el.dataset.pos);
-
-        cur += (amber ? -1 : 1) * perFrame * speed * (amber ? 0.55 : 1);
-
-        /* 两个方向都完全移出屏幕后再折返，避免从中间瞬移 */
-        if (cur > w + BEAM) cur = -BEAM;
-        if (cur < -BEAM) cur = w + BEAM;
-
-        el.dataset.pos = cur.toFixed(1);
-        el.style.maskPosition = cur.toFixed(1) + 'px 0';
-        el.style.webkitMaskPosition = cur.toFixed(1) + 'px 0';
-      }
+  const menu = document.querySelector('.menu');
+  const nav = document.querySelector('#nav');
+  function openMenu(open) {
+    menu.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('open', open);
+  }
+  menu.addEventListener('click', () => openMenu(!nav.classList.contains('open')));
+  document.addEventListener('click', e => {
+    if (!menu.contains(e.target)) openMenu(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) {
+      openMenu(false);
+      menu.focus();
     }
+  });
 
-    requestAnimationFrame(frame);
-  })();
+  // 资料过长时先允许整栏随页面滚动，最后一行进入视口后再固定。
+  const profile = document.querySelector('.hero');
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(([entry]) => {
+      profile.style.setProperty('--profile-height', entry.contentRect.height + 'px');
+    }).observe(profile);
+  }
 
-  /* ---------- 卡片特效：把光标位置写进 --mx / --my，供卡片冷光跟随 ---------- */
-  (function cardGlow() {
-    var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!fine.matches || reduce.matches) return;
-
-    document.addEventListener('pointermove', function (e) {
-      var t = e.target;
-      var card = t && t.closest ? t.closest('.work, .sec') : null;
-      if (!card) return;
-      var r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px');
-      card.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px');
-    }, { passive: true });
-  })();
-
-  /* ---------- 页脚落款：滚到页底时，刻线从芯片向两侧展开 ---------- */
-  (function footSeal() {
-    var foot = document.querySelector('.foot');
-    if (!foot || !('IntersectionObserver' in window)) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    foot.classList.add('is-arming');
-    var io = new IntersectionObserver(function (entries, obs) {
-      if (!entries[0].isIntersecting) return;
-      foot.classList.remove('is-arming');
-      obs.disconnect();
-    }, { threshold: 0.55 });
-    io.observe(foot);
-  })();
+  const anchors = Array.from(nav.children);
+  function updateNav() {
+    const visible = anchors.filter(a => !a.hidden);
+    const first = visible[0];
+    const target = visible.find(a => a.hash === location.hash);
+    const current = visible.filter(a =>
+      document.querySelector(a.hash).getBoundingClientRect().top <= innerHeight * .32).pop();
+    const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    // 短栏目可能共享同一个页底位置，优先标记刚跳转到的可见栏目。
+    const atEnd = target && document.querySelector(target.hash).getBoundingClientRect().top >= nav.offsetHeight;
+    const active = bottom && scrollY > 0
+      ? (atEnd ? target : visible[visible.length - 1])
+      : current || first;
+    anchors.forEach(a => {
+      if (a === active) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll', updateNav, { passive: true });
+  window.addEventListener('resize', updateNav);
+  window.addEventListener('hashchange', updateNav);
 
   /* ---------- 启动 ---------- */
   function boot() {
@@ -420,10 +404,18 @@
       document.querySelector('[data-token-hint]').hidden = PH.Store.hasToken();
     }
 
+    if (!isEditMode) {
+      const initial = PH.Store.cacheGet() || PH.DEFAULT_DATA;
+      PH.currentData = initial;
+      PH.state = { avatar: initial.avatar };
+      PH.Render.render(initial, { edit: false });
+      updateNav();
+    }
     loadData().then(function (data) {
       PH.currentData = data;
       PH.state = { avatar: data.avatar };
-      PH.Render.render(data, { edit: isEditMode, animate: true });
+      PH.Render.render(data, { edit: isEditMode });
+      updateNav();
     });
   }
 
